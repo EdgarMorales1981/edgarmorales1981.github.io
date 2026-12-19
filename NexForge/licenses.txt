@@ -105,3 +105,64 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Créditos fotográficos de la demostración
+
+Fotografías de Pexels. Los perfiles y las publicaciones son ficticios. Las personas fotografiadas no respaldan la aplicación.
+Licencia Pexels · https://www.pexels.com/legal-pages/license/
+
+costa.jpg · Vista de la playa de Navagio, Zante, Grecia
+Lisa Sarto / Pexels
+https://www.pexels.com/photo/stunning-view-of-navagio-beach-in-zakynthos-37206882/
+https://images.pexels.com/photos/37206882/pexels-photo-37206882.jpeg?auto=compress&cs=tinysrgb&w=1560
+
+bosque.jpg · Vista aérea de un río entre árboles
+Tom Fisk / Pexels
+https://www.pexels.com/photo/green-forest-2739664/
+https://images.pexels.com/photos/2739664/pexels-photo-2739664.jpeg?auto=compress&cs=tinysrgb&w=1100
+
+tokio.jpg · Calle nocturna con neones en Tokio
+Aleksandar Pasaric / Pexels
+https://www.pexels.com/photo/woman-walking-in-the-street-during-night-time-1134166/
+https://images.pexels.com/photos/1134166/pexels-photo-1134166.jpeg?auto=compress&cs=tinysrgb&w=1100
+
+ocaso.jpg · Puesta de sol en una playa de Bali
+Diego Silveira / Pexels
+https://www.pexels.com/photo/bali-beach-sunset-with-silhouetted-palm-trees-33833714/
+https://images.pexels.com/photos/33833714/pexels-photo-33833714.jpeg?auto=compress&cs=tinysrgb&w=1100
+
+nieve.jpg · Cumbres de montaña al amanecer
+Sergio Zhukov / Pexels
+https://www.pexels.com/photo/snow-capped-majestic-mountain-peaks-at-sunrise-28305372/
+https://images.pexels.com/photos/28305372/pexels-photo-28305372.jpeg?auto=compress&cs=tinysrgb&w=1100
+
+m1.jpg · Retrato de una mujer de cabello oscuro
+Kevin Shervin Mascarenhas / Pexels
+https://www.pexels.com/photo/close-up-portrait-of-a-smiling-woman-outdoors-33368828/
+https://images.pexels.com/photos/33368828/pexels-photo-33368828.jpeg?auto=compress&cs=tinysrgb&w=440
+
+m2.jpg · Retrato de una mujer con rizos
+KATRIN BOLOVTSOVA / Pexels
+https://www.pexels.com/photo/portrait-of-a-woman-smiling-6976400/
+https://images.pexels.com/photos/6976400/pexels-photo-6976400.jpeg?auto=compress&cs=tinysrgb&w=440
+
+m3.jpg · Retrato de una mujer con blusa celeste
+Min An / Pexels
+https://www.pexels.com/photo/close-up-photography-of-a-smiling-woman-1066116/
+https://images.pexels.com/photos/1066116/pexels-photo-1066116.jpeg?auto=compress&cs=tinysrgb&w=440
+
+h1.jpg · Retrato de un hombre con barba
+Rupinder Singh / Pexels
+https://www.pexels.com/photo/close-up-shot-of-a-bearded-man-11091113/
+https://images.pexels.com/photos/11091113/pexels-photo-11091113.jpeg?auto=compress&cs=tinysrgb&w=440
+
+h2.jpg · Retrato de un hombre sonriente
+Andrea Piacquadio / Pexels
+https://www.pexels.com/photo/cheerful-casual-man-laughing-near-fence-3799715/
+https://images.pexels.com/photos/3799715/pexels-photo-3799715.jpeg?auto=compress&cs=tinysrgb&w=440
+
+h3.jpg · Retrato de un ciclista con gafas
+Thom Gonzalez / Pexels
+https://www.pexels.com/photo/portrait-of-a-man-smiling-20563221/
+https://images.pexels.com/photos/20563221/pexels-photo-20563221.jpeg?auto=compress&cs=tinysrgb&w=440
+
