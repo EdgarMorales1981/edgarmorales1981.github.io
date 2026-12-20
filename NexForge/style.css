@@ -213,3 +213,6 @@ body{margin:0;overflow:hidden;background:var(--canvas)}
 .illustration i{position:absolute;top:10px;left:61px;border-radius:50%;background:#76dac1;width:13px;height:13px;box-shadow:115px 8px 0 -2px #f3af63,-38px 110px 0 -3px #907bf4}
 .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:870px){.welcome{inset:4px;border-radius:21px}#studio #modes{display:none}#studio #mobile button{min-width:0;padding:4px 9px}#studio #project{max-width:27vw}}
+
+#left footer{flex-wrap:wrap;row-gap:2px}
+#left footer .credit{flex-basis:100%;padding:0 4px 3px;color:#aeb5c7;font-size:10px;line-height:1.35}

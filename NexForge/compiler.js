@@ -30,7 +30,7 @@
     if(file.originalSize>32*1024*1024)throw Error('El diseño es demasiado grande.')
     return found=true
    }})
-   if(!parts[key])throw Error('Abre un ZIP de NexForge con su archivo nexforge.json.')
+   if(!parts[key])throw Error('Abre un ZIP de DraftWren con su archivo nexforge.json.')
    return JSON.parse(fflate.strFromU8(parts[key]))
  }
  async function web(p){
@@ -39,7 +39,7 @@
   const title=p.name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   const html='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>'+title+'</title><style>html,body,#app{height:100%;margin:0}#app{display:flex;flex-direction:column}</style></head><body><div id="app"></div><script src="photos.js"></script><script src="player.js"></script><script src="project.js"></script></body></html>'
   const project=JSON.stringify(p).replaceAll('<','\\u003c')
-  return zip({'index.html':html,'project.js':'window.phone(document.getElementById("app"),'+project+');','player.js':source[0],'photos.js':source[1],'licenses.txt':source[2],'nexforge.json':json(p),'README.txt':'Descomprime y abre index.html. También puedes subir el contenido de esta carpeta a un servidor estático. Importa el ZIP en NexForge para seguir editando. La aplicación usa el almacenamiento local del navegador.'})
+  return zip({'index.html':html,'project.js':'window.phone(document.getElementById("app"),'+project+');','player.js':source[0],'photos.js':source[1],'licenses.txt':source[2],'nexforge.json':json(p),'README.txt':'Descomprime y abre index.html. También puedes subir el contenido de esta carpeta a un servidor estático. Importa el ZIP en DraftWren para seguir editando. La aplicación usa el almacenamiento local del navegador.'})
  }
  window.Compiler={name,files,model,readZip,web,expo:p=>zip(files(p))}
 })()

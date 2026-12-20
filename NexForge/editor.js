@@ -407,7 +407,7 @@
    const make=()=>{if(f.value.trim())openProject(blank(f.value.trim()));else f.focus()}
    button(row,'plus','Crear',make,'primary');f.onkeydown=e=>{if(e.key==='Enter')make()};f.focus()
   })
-  option('upload','Importar proyecto','Abre un archivo de NexForge en ZIP o JSON.',()=>$('import').click())
+  option('upload','Importar proyecto','Abre un archivo de DraftWren en ZIP o JSON.',()=>$('import').click())
   linkHelp()
  }
  function linkHelp(){const row=el('div',dlg,'links');button(row,'circle-help','Cómo empezar',guide,'border')}
@@ -438,7 +438,7 @@
   }
   pack('smartphone','React Native + Expo','Proyecto completo para Android, iOS y web.','-expo.zip',()=>Compiler.expo(p),'Extrae el ZIP y abre la carpeta en tu IDE. Con Node 24 ejecuta <code>npm ci</code> y <code>npx expo start</code>. Escanea el QR con Expo Go. El README explica cómo crear el APK y firmar para iOS.')
   pack('globe','Web lista para abrir','HTML, JavaScript e imágenes en un ZIP.','-web.zip',()=>Compiler.web(p),'Descomprime y abre <code>index.html</code>. También puedes alojar estos archivos en un servidor web.')
-  pack('file-json','Diseño editable','Copia de seguridad para importar en NexForge.','.nexforge.json',()=>JSON.stringify(p),'Abre Mis proyectos → Importar proyecto para recuperar la aplicación.')
+  pack('file-json','Diseño editable','Copia de seguridad para importar en DraftWren.','.nexforge.json',()=>JSON.stringify(p),'Abre Mis proyectos → Importar proyecto para recuperar la aplicación.')
   el('p',dlg,'muted','El ZIP de Expo contiene el código fuente. La instalación independiente requiere una compilación para cada plataforma.')
  }
  function guide(){

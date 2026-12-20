@@ -1,8 +1,8 @@
 {
   "id": "./",
   "lang": "es",
-  "name": "NexForge Studio",
-  "short_name": "NexForge",
+  "name": "DraftWren",
+  "short_name": "DraftWren",
   "description": "Diseña, prueba y exporta aplicaciones para web, Android y iOS con React Native y Expo.",
   "start_url": "./",
   "scope": "./",
