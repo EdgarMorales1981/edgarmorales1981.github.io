@@ -1,0 +1,78 @@
+.cp-shell {
+  --cp-line:21px;
+  --cp-size:13px;
+  --cp-face:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --cp-border:#2c303a;
+  height:100%; width:100%; min-height:0; min-width:0;
+  display:flex; flex-direction:column; overflow:hidden;
+  background:#14171d; color:#dde1eb; color-scheme:dark; text-align:left;
+}
+.cp-shell,.cp-shell * {box-sizing:border-box}
+.cp-editor {
+  display:grid; flex:1; min-height:0; min-width:0;
+  grid-template-columns:auto minmax(0,1fr); grid-template-rows:minmax(0,1fr);
+}
+.cp-panel,.cp-margin {position:relative; overflow:hidden; min-width:0}
+.cp-margin {padding-inline:10px; background:#14171d; border-right:1px solid #262a32; user-select:none}
+.cp-shell .cp-input,.cp-shell .cp-paint,.cp-shell .cp-numbers,.cp-shell .cp-measure {
+  display:block; margin:0; padding:12px 14px; border:none; border-radius:0; box-shadow:none;
+  font:400 var(--cp-size)/var(--cp-line) var(--cp-face); font-variant-ligatures:none;
+  font-kerning:none; font-synthesis:none; letter-spacing:0; tab-size:2; text-indent:0;
+  white-space:pre; overflow-wrap:normal; word-break:normal; text-align:left; direction:ltr;
+  -webkit-text-size-adjust:100%; text-size-adjust:100%; background:transparent;
+}
+.cp-shell .cp-paint,.cp-shell .cp-numbers {
+  pointer-events:none; user-select:none; overflow:visible;
+  width:max-content; min-width:100%; color:#dde1eb;
+}
+.cp-shell .cp-numbers {color:#7c8498; padding-inline:0; text-align:right; min-width:2ch}
+.cp-current {color:#d3d8e6}
+.cp-shell .cp-paint {position:absolute; top:0; left:0}
+.cp-shell .cp-input {
+  position:absolute; inset:0; min-width:0; width:100%; min-height:0; height:100%;
+  outline:none; resize:none; overflow:auto; overscroll-behavior:contain;
+  color:transparent; -webkit-text-fill-color:transparent; caret-color:#f1f6ff;
+  scrollbar-width:thin; scrollbar-color:#484f61 transparent;
+}
+.cp-shell .cp-input:focus {outline:none; box-shadow:inset 0 0 0 1px #70eac224}
+.cp-shell .cp-input::selection {background:#708cff63; color:transparent}
+.cp-shell .cp-measure {position:absolute; padding:0; visibility:hidden; pointer-events:none}
+.cp-row {position:absolute; pointer-events:none; inset-inline:0; height:var(--cp-line); background:#ffffff05; display:none}
+.cp-editor:focus-within .cp-row {display:block}
+.cp-tag {color:#ff9285}
+.cp-attr {color:#cab0ff}
+.cp-str {color:#85e6bd}
+.cp-key {color:#88bfff}
+.cp-num {color:#ffca85}
+.cp-note {color:#8c98ab}
+.cp-hit {background:#715821; color:#fff3c3; border-radius:2px}
+.cp-search {
+  display:flex; align-items:center; gap:3px; min-width:0; padding:5px 7px;
+  flex:none; border-bottom:1px solid var(--cp-border); background:#1a1e26;
+  font:12px/1.3 system-ui,sans-serif;
+}
+.cp-search[hidden] {display:none}
+.cp-search input {
+  min-width:0; width:100%; height:32px; padding:6px 9px;
+  font-size:13px; color:#f3f5fe; background:#11141a; border-radius:6px; border:1px solid #414755;
+}
+.cp-search button {
+  display:grid; place-items:center; width:30px; min-width:0; height:32px; flex:none;
+  color:#dde1eb; background:transparent; border:0; border-radius:5px; padding:0;
+  font:17px/1 system-ui,sans-serif; cursor:pointer;
+}
+.cp-search button:hover {background:#323845}
+.cp-search button:disabled {opacity:.42;cursor:default}
+.cp-search :is(input,button):focus-visible {outline:1px solid #75e3c2;outline-offset:-1px}
+.cp-match {font-variant-numeric:tabular-nums; color:#b4bbcb; padding:0 3px; white-space:nowrap}
+@media (pointer:coarse) {
+  .cp-shell {--cp-line:23px; --cp-size:14px}
+  .cp-margin {padding-inline:6px}
+  .cp-shell .cp-input,.cp-shell .cp-paint {padding-inline:9px}
+  .cp-search button {width:34px; height:38px}
+  .cp-search input {height:38px; font-size:16px}
+}
+@media (forced-colors:active) {
+  .cp-paint,.cp-row {visibility:hidden}
+  .cp-shell .cp-input,.cp-shell .cp-input::selection {color:CanvasText; -webkit-text-fill-color:CanvasText; caret-color:CanvasText}
+}

@@ -3,7 +3,7 @@
   "lang": "es",
   "name": "NexForge Studio",
   "short_name": "NexForge",
-  "description": "Diseña una página con nodos, pruébala con SQLite y genera un proyecto Next.js.",
+  "description": "Diseña, prueba y exporta aplicaciones para web, Android y iOS con React Native y Expo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

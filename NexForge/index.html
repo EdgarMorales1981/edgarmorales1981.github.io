@@ -1,59 +1,55 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17191f">
-<meta name="description" content="Diseña aplicaciones con nodos, pruébalas con SQLite y exporta el proyecto para Next.js.">
-<title>NexForge Studio</title>
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NexForge Studio · Editor de aplicaciones</title>
+<meta name="theme-color" content="#171922">
+<meta name="description" content="Diseña y prueba aplicaciones para web, Android y iOS. Exporta tu proyecto en React Native y Expo.">
+<link rel="icon" href="logo.svg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="codepad.css"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
- <strong><img src="logo.svg" alt="" width="42" height="42"><span>NexForge <em>Studio</em></span></strong>
- <button id="project" title="Mis proyectos"></button>
- <div class="space"></div>
- <span id="saved"></span>
- <button id="help" title="Ayuda e instalación" aria-label="Ayuda e instalación"></button>
- <button id="compile" class="primary"></button>
-</header>
-<nav aria-label="Vistas">
- <button id="edit"></button><button id="preview"></button><button id="data"></button>
- <div class="space"></div><span id="info"></span>
-</nav>
-<main id="editor">
- <aside id="left">
-  <h3>Biblioteca<span class="space"></span><button id="hideLib" aria-label="Cerrar biblioteca"></button></h3>
-  <label class="search"><i id="glass"></i><input id="query" type="search" aria-label="Buscar nodos" placeholder="Buscar nodos…"></label>
-  <div id="library"></div><div class="space"></div>
-  <button class="outline" id="fresh"></button>
- </aside>
- <div id="board" tabindex="0" aria-label="Lienzo del Blueprint">
-  <div id="world"><svg id="lines" aria-hidden="true"></svg><div id="nodes"></div></div>
-  <div id="top">
-   <button id="add"></button>
-   <div class="group"><button id="undo" title="Deshacer (Ctrl Z)" aria-label="Deshacer"></button>
-   <button id="redo" title="Rehacer (Ctrl Y)" aria-label="Rehacer"></button></div>
-   <div class="space"></div>
-   <button id="arrange" title="Ordenar los nodos" aria-label="Ordenar los nodos"></button>
-   <button id="inspector" title="Propiedades" aria-label="Propiedades"></button>
-  </div>
-  <div id="onboarding" hidden><button class="primary" id="firstNode">＋ Añadir nodo</button><button id="firstTemplate" class="outline">Plantillas</button></div>
-  <div id="tools" class="group"><button id="minus" aria-label="Alejar"></button><button id="scale" title="Volver al 100 %"></button><button id="plus" aria-label="Acercar"></button><button id="fit" title="Ajustar al lienzo" aria-label="Ajustar al lienzo"></button></div>
-  <button id="count" title="Validar el Blueprint"></button>
- </div>
- <aside id="right"></aside>
-</main>
-<main id="sim" hidden>
- <div id="bar"></div>
- <div id="screen"><div id="viewport"></div></div>
-</main>
-<dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
-<input type="file" id="importFile" accept=".json,.zip,application/json,application/zip" hidden>
-<script src="icons.js"></script><script src="sql.js"></script><script src="zip.js"></script>
-<script src="photos.js"></script><script src="social.js"></script><script src="runtime.js"></script><script src="engine.js"></script><script src="model.js"></script>
-<script src="api.js"></script><script src="modules.js"></script><script src="remote.js"></script><script src="sources.js"></script><script src="pwa.js"></script><script src="studio.js"></script>
+<div id="studio">
+ <header class="topbar">
+  <div class="brand"><img src="logo.svg" alt=""><b>NexForge</b></div>
+  <button id="project" aria-label="Mis proyectos" title="Mis proyectos">Proyectos</button>
+  <span id="save" aria-live="polite"></span>
+  <nav id="modes" aria-label="Vista de trabajo"></nav>
+  <div class="toolbar"><button id="undo"></button><button id="redo"></button><i></i><button id="play"></button><button id="compile"></button></div>
+ </header>
+ <main id="desk">
+  <aside id="left" class="panel">
+   <section id="screens"><div class="line"><h2>Pantallas</h2><button id="newpage"></button></div><div id="pages"></div></section>
+   <nav id="tabs"><button id="insertTab"></button><button id="layerTab"></button></nav>
+   <div id="library"></div>
+   <footer><button id="guide"></button><button id="projects"></button></footer>
+  </aside>
+  <section id="canvas">
+   <div class="canvasbar">
+    <div class="devices"><button id="phone"></button><button id="tablet"></button><button id="web"></button></div>
+    <span id="deviceLabel"></span>
+    <div class="zoom"><button id="smaller"></button><button id="scale"></button><button id="bigger"></button><button id="fit"></button></div>
+   </div>
+   <div id="stage">
+    <div id="sizer"><div id="device"><div id="mount"></div></div></div>
+   </div>
+   <div id="context"></div>
+  </section>
+  <section id="code">
+    <div class="codebar"><select id="file" aria-label="Archivo de código"></select><button id="find"></button><button id="copy"></button><button id="apply"></button></div>
+    <div id="pad"></div>
+    <div id="codeinfo"><span id="hint"></span><span id="cursor"></span></div>
+  </section>
+  <aside id="right" class="panel"><div id="props"></div></aside>
+  <button id="shade" aria-label="Cerrar panel"></button>
+ </main>
+ <nav id="mobile"></nav>
+ <dialog id="dlg"></dialog>
+ <div id="toast" role="status" hidden></div>
+ <input id="import" type="file" accept=".zip,.json" hidden>
+ <input id="upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+</div>
+<noscript>Activa JavaScript para abrir NexForge.</noscript>
+<script src="icons.js"></script><script src="photos.js"></script><script src="zip.js"></script><script src="player.js"></script><script src="kit.js"></script><script src="compiler.js"></script><script src="codepad.js"></script>
+<script src="editor.js"></script><script src="pwa.js"></script>
 </body></html>
