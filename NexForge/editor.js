@@ -11,7 +11,7 @@
  const bind=(key,...args)=>setBtn($(key),...args)
  const ic=(key,i,h,f)=>bind(key,i,'',f,'ic',h)
  const toast=msg=>{clearTimeout(toast.t);$('toast').textContent=msg;$('toast').hidden=false;toast.t=setTimeout(()=>$('toast').hidden=true,3800)}
- const kinds={title:['Título','heading'],text:['Texto','type'],image:['Imagen','image'],button:['Botón','rectangle-horizontal'],input:['Campo','text-cursor-input'],switch:['Interruptor','toggle-left'],divider:['Línea','minus'],space:['Espacio','move-vertical'],entries:['Respuestas','rows-3'],socialHeader:['Cabecera','panel-top'],post:['Publicación','newspaper'],stories:['Historias','gallery-horizontal'],composer:['Publicar','pencil'],people:['Personas','users-round'],profile:['Perfil','user-round'],search:['Búsqueda','search'],photoGrid:['Galería','grid-2x2'],ownPosts:['Mis posts','rows-3'],savedPosts:['Guardados','bookmark']}
+ const kinds={title:['Título','heading'],text:['Texto','type'],image:['Foto','image'],button:['Botón','rectangle-horizontal'],input:['Pregunta','text-cursor-input'],switch:['Interruptor','toggle-left'],divider:['Línea','minus'],space:['Espacio','move-vertical'],entries:['Respuestas','rows-3'],socialHeader:['Cabecera','panel-top'],post:['Publicación','newspaper'],stories:['Historias','gallery-horizontal'],composer:['Publicar','pencil'],people:['Personas','users-round'],profile:['Perfil','user-round'],search:['Búsqueda','search'],photoGrid:['Galería','grid-2x2'],ownPosts:['Mis publicaciones','rows-3'],savedPosts:['Guardados','bookmark'],dataList:['Lista de datos','rows-3']}
  const glyph={home:'house',compass:'compass',user:'user-round',bookmark:'bookmark',users:'users-round',grid:'layout-grid',book:'file-code-2',shop:'package-open',heart:'badge-check',calendar:'app-window',mail:'mail'}
  const icons={home:'Inicio',compass:'Explorar',user:'Perfil',bookmark:'Guardados',users:'Personas',grid:'Cuadrícula',book:'Libro',shop:'Tienda',heart:'Corazón',calendar:'Calendario',mail:'Correo'}
  const base={title:{text:'Mi título',size:26},text:{text:'Escribe aquí tu texto.',size:16},input:{text:'Nombre',placeholder:'Escribe tu nombre'},switch:{text:'Activar avisos'},image:{text:'Imagen',height:200,radius:14,fit:'cover'},button:{text:'Continuar',target:'¡Listo!',action:'alert',radius:12,size:16},entries:{text:'Respuestas'},space:{height:26}}
@@ -45,15 +45,17 @@
     for(const key of ['size','height','radius'])if(n[key]!=null)test(Number.isFinite(n[key])&&n[key]>=0&&n[key]<=1200,'Tamaño no válido.')
     if(n.align)test(['left','center','right'].includes(n.align))
     if(n.image)test(safeId(n.image)&&Object.hasOwn(a.assets,n.image),'Falta la imagen elegida.');if(n.fit)test(['cover','contain','stretch'].includes(n.fit))
+    if(n.type==='dataList')ListEditor.validate(n)
     if(n.type==='post')test(a.posts.some(m=>m.id===n.postId),'Falta la publicación asociada.')
     if(n.type==='button'){test(['alert','go','url','record','compose','messages','activity'].includes(n.action),'Acción desconocida.');if(n.action==='go')test(a.screens.some(sc=>sc.id===n.target),'Elige una pantalla de destino.');if(n.action==='url')test(/^https?:\/\/[^\s]+$/i.test(n.target),'Escribe un enlace que comience por https://.')}
    }
   }
+  test(new Blob([JSON.stringify(a)]).size<32*1024*1024,'El proyecto ocupa demasiado. Reduce las fotos o las tablas antes de descargar.')
   return a
  }
  const snapshot=()=>({data:JSON.stringify(Compiler.model(p)),assets:p.assets,sid,picked})
  function remember(key){
-  if(!key||lastField!==key){history.push(snapshot());if(history.length>60)history.shift()}
+  if(!key||lastField!==key){history.push(snapshot());while(history.length>60||history.length>1&&history.reduce((sum,x)=>sum+x.data.length,0)>24000000)history.shift()}
   lastField=key;future=[];buttons()
  }
  function travel(from,to){
@@ -104,36 +106,94 @@
  }
  function buttons(){
   $('undo').disabled=!history.length||dirty;$('redo').disabled=!future.length||dirty
-  bind('project','',p.name,projectMenu,'','Mis proyectos').insertAdjacentHTML('beforeend',art('chevron-down'))
+  $('quickUndo').disabled=$('undo').disabled;$('quickRedo').disabled=$('redo').disabled
+  bind('project','folder-open',p.name||'Mi proyecto',projectMenu,'','Mis proyectos').insertAdjacentHTML('beforeend',art('chevron-down'))
  }
- function closePanel(){site.removeAttribute('data-panel')}
- function panel(which,cl=''){if(small()){site.dataset.panel=which;$('left').className='panel '+cl}}
+ function closePanel(){
+  site.removeAttribute('data-panel')
+  for(const btn of $('mobile').children)btn.classList.remove('on')
+ }
+ function mobileActive(which,cl){
+  const current=which==='right'?'Editar':cl==='onlypages'?'Pantallas':'Añadir'
+  for(const b of $('mobile').children)b.classList.toggle('on',b.textContent===current)
+ }
+ function panel(which,cl=''){if(small()){site.dataset.panel=which;$('left').className='panel '+cl;mobileActive(which,cl)}}
  function mode(v){
   if(!applyDraft())return
-  if(v==='live'&&view!=='live'){try{check(p,false)}catch(e){toast(e.message);return}}
+  if(v==='live'&&view!=='live'){if(!page().items.length&&p.screens.length===1){if(view!=='design'){view='design';refresh()}return firstBlock()}try{check(p,false)}catch(e){toast(e.message);return}}
   view=v;closePanel();zoom=0;refresh()
  }
  function refresh(){
   site.dataset.mode=view
   for(const b of $('modes').children)b.classList.toggle('on',b.dataset.id===view)
   const live=view==='live'
-  bind('play',live?'square':'play',live?'Editar':'Probar',()=>mode(live?'design':'live'))
+  bind('play',live?'arrow-left':'play',live?'Volver a editar':'Probar',()=>mode(live?'design':'live'))
+  $('modes').hidden=!['split','code'].includes(view)
   buttons();pages();library();properties();paint();code();requestAnimationFrame(resize)
  }
  function firstBlock(){
-  dialog('Añadir componente')
-  el('p',dlg,'','Elige una pieza y personalízala en Propiedades. También puedes arrastrarla desde Insertar.')
+  if(small()){switchPanel('left','onlylib','insert');return}
+  dialog('¿Qué quieres añadir?')
   const group=el('div',dlg,'blocks choices')
-  for(const [type,[name,i]] of Object.entries(kinds))button(group,i,name,()=>{dlg.close();insert(type)})
+  for(const type of ['title','text','image','button','input','dataList']){
+   const [name,i]=kinds[type]
+   button(group,i,name,()=>{dlg.close();insert(type)})
+  }
+ }
+ function putList(value,original,before){
+  const arr=page().items
+  if(!original&&arr.length>=180)throw Error('La pantalla está llena. Crea otra pantalla.')
+  const n={...value,id:original?.id||uid()}
+  const idx=original?arr.indexOf(original):before==='end'?arr.length:before?arr.findIndex(m=>m.id===before):item()?arr.indexOf(item())+1:arr.length
+  const changed=arr.slice();changed.splice(idx,original?1:0,n)
+  check({...p,screens:p.screens.map(s=>s===page()?{...s,items:changed}:s)},false)
+  remember();page().items=changed
+  if(dlg.open)dlg.close()
+  $('props').scrollTop=0; picked=n.id;view='design';closePanel();refresh();save();scrollToItem(n.id)
+  toast(original?'Cambios guardados.':'Lista añadida. Toca Probar para usarla.')
+ }
+ function connect(original=null,before,quick){
+  if(!applyDraft())return
+  closePanel()
+  ListEditor.open({dlg,dialog,option,el,button,art,txt,download},original,value=>putList(value,original,before),quick)
+ }
+ function dataMenu(){
+  if(!applyDraft())return
+  closePanel()
+  const lists=page().items.filter(x=>x.type==='dataList')
+  if(!lists.length)return connect()
+  dialog('Mis datos')
+  option('plus','Conectar otra lista','Añade más datos a esta pantalla.',()=>connect())
+  for(const n of lists)option('rows-3',n.text||'Mi lista',n.source.kind==='url'?'Revisar el enlace o cambiar los datos.':'Editar los nombres y valores de la lista.',()=>connect(n))
  }
  const welcome=el('div',$('device'),'welcome')
- welcome.innerHTML='<div class="illustration" aria-hidden="true"><div class="orbit"></div><div class="shape1">'+art('type')+'</div><div class="shape2">'+art('image')+'</div><div class="shape3">'+art('mouse-pointer-2')+'</div><i></i></div><h2>Tu primera pantalla</h2><p>Arrastra un componente al lienzo o elige uno para empezar.</p>'
+ welcome.innerHTML=`<div class="startArt" aria-hidden="true">
+ <svg viewBox="0 0 250 162" width="250" height="162" fill="none">
+  <path d="M23 91C19 44 68 18 118 20c47 2 95 6 106 57 10 44-47 69-99 71-45 2-96-11-102-57Z" fill="#EDE9FF"/>
+  <path d="M10 101C5 73 54 43 111 43s129 6 129 35c0 23-27 36-53 45" stroke="#BCAFF9" stroke-dasharray="4 6" stroke-width="1.5"/>
+  <g transform="rotate(-10 122 85)"><rect x="61" y="25" width="120" height="116" rx="17" fill="#C3B5FA"/>
+  <rect x="61" y="20" width="120" height="116" rx="17" fill="white" stroke="#654AE5" stroke-width="2.6"/>
+  <path d="M61 43h120" stroke="#654AE5" stroke-width="2.4"/>
+  <circle cx="75" cy="32" r="3" fill="#FF8975"/><circle cx="86" cy="32" r="3" fill="#FFCB5C"/><circle cx="97" cy="32" r="3" fill="#2AC698"/>
+  <rect x="74" y="55" width="94" height="42" rx="8" fill="#E3DDFF"/>
+  <circle cx="149" cy="68" r="7" fill="#FFAA53"/>
+  <path d="M75 91l21-24a4 4 0 016 0l15 17 12-10a4 4 0 015 0l30 22H83q-7 0-8-5" fill="#8C78F5"/>
+  <path d="M77 109h48m-48 11h69" stroke="#CEC8E8" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="rotate(12 186 78)"><rect x="160" y="44" width="53" height="82" rx="12" fill="#4835B8"/>
+  <rect x="160" y="39" width="53" height="82" rx="12" fill="#694EE8"/><path d="M181 47h11m-11 65h11" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M175 76l8 8 15-16" stroke="#95FFDB" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="m30 28 3.5 10L44 41l-10.5 3.5L30 55l-3.5-10.5L16 41l10.5-3z" fill="#19B890"/>
+  <path d="M184 10v15m-7-7h14M40 115v11m-5-5h10" stroke="#5641CE" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="218" cy="28" r="4" fill="#FF9566"/><path d="m143 103 12 42 7-14 14 11 6-7-14-11 14-6z" fill="#242348" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+ </svg></div>
+ <h2>¿Qué quieres crear?</h2><p>Elige cómo empezar. Después puedes cambiar todo lo que quieras.</p>`
  const firstTitle=welcome.querySelector('h2')
- button(welcome,'plus','Añadir componente',firstBlock,'primary')
- button(welcome,'upload','Importar proyecto',()=>$('import').click(),'openImport')
+ button(welcome,'plus','Añadir una pieza',firstBlock,'primary startAdd')
+ button(welcome,'rows-3','Conectar mis datos',()=>connect(),'border startData')
+ button(welcome,'sparkles','Probar con una heladería',()=>putList(ListEditor.example()),'openImport').id='welcomeExample'
  function helpBlank(){
   welcome.hidden=!!page().items.length||view==='live'
-  firstTitle.textContent=p.screens.length>1?'Pantalla vacía':'Tu primera pantalla'
+  firstTitle.textContent=p.screens.length>1?'Tu nueva pantalla':'¿Qué quieres crear?'
  }
  function paint(){
   helpBlank()
@@ -145,7 +205,7 @@
   button(b,'app-window',p.name,()=>select(null,true));el('i',b,'',art('chevron-right'))
   button(b,glyph[page().icon],page().name,()=>select('page',true))
   if(item()){el('i',b,'',art('chevron-right'));button(b,'',kinds[item().type][0],()=>select(picked,true))}
-  el('em',b,'','Pulsa un elemento para editarlo')
+  el('em',b,'','Toca una pieza para cambiarla')
  }
  function resize(){
   if(!p||view==='code')return
@@ -153,8 +213,9 @@
   const availW=Math.max(1,st.clientWidth-gap),availH=Math.max(1,st.clientHeight-gap)
   const frame=device==='web'||live?0:mobile?8:14
   let w=live?availW:device==='web'?Math.max(1060,availW):device==='tablet'?768:390
-  let h=live?availH:device==='web'?Math.max(720,availH):device==='tablet'?1024:Math.max(724,Math.min(844,availH-frame))
-  if(!live&&device==='phone'&&mobile&&view!=='split'){w=Math.min(390,Math.max(300,availW-frame));h=Math.max(480,Math.min(availH-frame,844))}
+  let h=live?availH:device==='web'?Math.max(720,availH):device==='tablet'?1024:Math.max(430,Math.min(844,availH-frame))
+  if(!live&&device==='phone'&&mobile&&view!=='split'){w=Math.min(414,Math.max(270,availW-frame));h=Math.max(310,Math.min(availH-frame,844))}
+  if(!live&&!page().items.length&&device==='web'){w=availW;h=Math.max(320,availH)}
   const scale=live?1:zoom||Math.min(1,availW/(w+frame),availH/(h+frame))
   const wrap=$('sizer');wrap.style.width=(w+frame)*scale+'px';wrap.style.height=(h+frame)*scale+'px'
   d.style.width=w+frame+'px';d.style.height=h+frame+'px';d.style.transform='scale('+scale+')';d.className=device
@@ -162,7 +223,7 @@
   for(const key of ['phone','tablet','web'])$(key).classList.toggle('on',key===device)
  }
  function openScreen(id){if(!applyDraft())return;sid=id;picked=null;lastField=null;closePanel();refresh()}
- function select(id,show=false){picked=id;lastField=null;properties();paint();if(tab==='layers')library();if(show)panel('right')}
+ function select(id,show=false){$('props').scrollTop=0;picked=id;lastField=null;properties();paint();if(tab==='layers')library();if(show)panel('right')}
  function pages(){
   const list=$('pages');list.replaceChildren()
   for(const s of p.screens){
@@ -170,12 +231,13 @@
    btn.ondblclick=()=>select('page',true)
   }
  }
- function addPage(){
+ function addPage(targetButton=null){
+  if(p.screens.length>=40)return toast('Ya tienes 40 pantallas. Usa una de ellas.')
   if(!applyDraft())return
   dialog('Nueva pantalla');const box=el('div',dlg,'line'),name=el('input',box);name.placeholder='Nombre de la pantalla';name.setAttribute('aria-label','Nombre de la pantalla');name.maxLength=36
   const create=()=>{if(!name.value.trim())return name.focus()
-   remember();const role=({explorar:['explore','compass'],personas:['people','users'],guardados:['saved','bookmark'],perfil:['profile','user']})[name.value.trim().toLowerCase()]
-   let s={id:role&&!p.screens.some(sc=>sc.id===role[0])?role[0]:uid(),name:name.value.trim(),icon:role?.[1]||'grid',items:[]};p.screens.push(s);sid=s.id;picked=null;view='design';dlg.close();closePanel();refresh();save();toast('Pantalla creada. Añade componentes desde Insertar.')}
+   remember();const role=({__proto__:null,explorar:['explore','compass'],personas:['people','users'],guardados:['saved','bookmark'],perfil:['profile','user']})[name.value.trim().toLowerCase()]
+   let s={id:role&&!p.screens.some(sc=>sc.id===role[0])?role[0]:uid(),name:name.value.trim(),icon:role?.[1]||'grid',items:[]};p.screens.push(s);if(targetButton?.type==='button'){targetButton.action='go';targetButton.target=s.id}sid=s.id;picked=null;view='design';dlg.close();closePanel();refresh();save();toast('Pantalla creada. Toca Añadir para poner tu primera pieza.')}
   button(box,'plus','Crear',create,'primary');name.onkeydown=e=>{if(e.key==='Enter')create()};name.focus()
  }
  function library(){
@@ -187,19 +249,23 @@
     const [name,i]=kinds[n.type],b=button(lib,i,n.type==='post'?p.posts.find(m=>m.id===n.postId).name:n.text||name,()=>{select(n.id,true);scrollToItem(n.id)},'layer'+(n.id===picked?' on':''))
     b.insertAdjacentHTML('afterbegin',art('grip-vertical'));draggable(b,{id:n.id});
    }
-   if(!page().items.length)el('p',lib,'muted','Esta pantalla está vacía. Abre Insertar para empezar.')
+   if(!page().items.length)el('p',lib,'muted','Todavía no hay piezas. Toca Añadir para empezar.')
    return
   }
-  let label=el('label',lib,'filter',art('search')),f=el('input',label);f.id='filter';f.placeholder='Buscar componentes';f.setAttribute('aria-label','Buscar componentes')
+  const dataBtn=button(lib,'rows-3','Conectar datos',dataMenu,'dataBtn')
+  dataBtn.insertAdjacentHTML('beforeend',art('chevron-right'))
+  let label=el('label',lib,'filter',art('search')),f=el('input',label);f.id='filter';f.placeholder='Buscar una pieza';f.setAttribute('aria-label','Buscar una pieza')
   const results=el('div',lib)
   function filter(){
    results.replaceChildren();const clean=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-   for(const [title,keys] of [['Básicos',Object.keys(kinds).slice(0,8)],['Datos',['entries']],['Comunidad',Object.keys(kinds).slice(9)]]){
-    const list=keys.filter(k=>clean(kinds[k][0]+' '+k+' '+title+(k==='image'?' foto':'' )).includes(clean(f.value.trim())))
-    if(!list.length)continue
+   for(const [title,keys] of [['Para empezar',Object.keys(kinds).slice(0,8)],['Listas y formularios',['dataList','entries']],['Comunidad',Object.keys(kinds).slice(9,-1)]]){
+    const list=keys.filter(k=>clean(kinds[k][0]+' '+k+' '+title+(k==='image'?' imagen foto':k==='dataList'?' conectar datos tabla sqlite excel csv google enlace internet':'' )).includes(clean(f.value.trim())))
+    const form=title==='Listas y formularios'&&clean('formulario preguntas guardar respuestas').includes(clean(f.value.trim()))
+    if(!list.length&&!form)continue
     el('h4',results,'',title);let group=el('div',results,'blocks')
+    if(form)button(group,'contact','Formulario',()=>addForm(),'','Añadir formulario')
     for(const type of list){
-     let [name,i]=kinds[type];const b=button(group,i,name,()=>insert(type), '','Insertar '+name);draggable(b,{type})
+     let [name,i]=kinds[type];const b=button(group,i,name,()=>insert(type), '','Añadir '+name);draggable(b,{type})
     }
    }
    if(!results.childNodes.length)el('p',results,'muted','Sin coincidencias.')
@@ -210,8 +276,19 @@
   if(data.id)b.dataset.dragId=data.id;else b.dataset.dragType=data.type;b.draggable=false
  }
  function scrollToItem(id){requestAnimationFrame(()=>requestAnimationFrame(()=>$('mount').querySelector('[data-testid="block-'+id+'"]')?.scrollIntoView({block:'nearest'})))}
+ function addForm(){
+  if(!applyDraft())return
+  if(page().items.length>177)return toast('Para este formulario necesitas espacio para tres piezas.')
+  const question={type:'input',id:uid(),text:'¿Qué te gustaría pedir?',placeholder:'Escribe aquí'}
+  const submit={...base.button,type:'button',id:uid(),text:'Guardar respuesta',target:'',action:'record'}
+  const list={type:'entries',id:uid(),text:'Mis respuestas'}
+  remember();page().items.push(question,submit,list);picked=question.id
+  closePanel();refresh();save();scrollToItem(question.id)
+  toast('Toca la pregunta para cambiarla. Las respuestas se guardan en este equipo.')
+ }
  function insert(type,before){
   if(!applyDraft())return
+  if(type==='dataList')return connect(null,before)
   if(page().items.length>=180)return toast('Esta pantalla tiene demasiados elementos.')
   remember();const n={type,id:uid(),...base[type]}
   if(type==='post'){
@@ -221,7 +298,7 @@
   const i=before==='end'?arr.length:before?arr.findIndex(m=>m.id===before):item()?arr.indexOf(item())+1:arr.length
   arr.splice(i,0,n);picked=n.id
   if(view==='code')view='split'
-  closePanel();refresh();save();scrollToItem(n.id);if(small())panel('right')
+  closePanel();$('props').scrollTop=0;refresh();save();scrollToItem(n.id);if(small())panel('right')
  }
  function move(id,to){
   const arr=page().items,i=arr.findIndex(n=>n.id===id)
@@ -232,11 +309,14 @@
   const n=item();if(!n)return
   remember();page().items.splice(page().items.indexOf(n),1)
   if(n.type==='post'&&!p.screens.some(s=>s.items.some(t=>t.postId===n.postId)))p.posts=p.posts.filter(m=>m.id!==n.postId)
-  trimImages();picked=null;closePanel();refresh();save();toast('Componente eliminado. Puedes deshacer el cambio.')
+  trimImages();picked=null;closePanel();refresh();save();toast('Pieza eliminada. Puedes deshacer el cambio.')
  }
  function duplicate(){
   const n=item();if(!n)return
-  remember();const next={...n,id:uid()}
+  if(page().items.length>=180)return toast('La pantalla está llena.')
+  const next={...clone(n),id:uid()}
+  if(n.type==='dataList'&&new Blob([JSON.stringify(p),JSON.stringify(next)]).size>=32*1024*1024)return toast('Ya no hay espacio para otra copia.')
+  remember()
   if(n.type==='post'){next.postId=uid();p.posts.push({...p.posts.find(m=>m.id===n.postId),id:next.postId})}
   page().items.splice(page().items.indexOf(n)+1,0,next);picked=next.id;refresh();save();scrollToItem(next.id)
  }
@@ -255,10 +335,11 @@
   if(!opts.values)f.maxLength=opts.limit||2000
   f.value=obj[key]??opts.default??''
   if(opts.placeholder)f.placeholder=opts.placeholder
-  let hex=opts.color?el('span',area,'',txt(f.value)):null
+  if(opts.color)area.style.setProperty('--sample',f.value)
+  let hex=opts.color?el('span',area,'','Cambiar color'):null
   function change(){
    remember(f);obj[key]=opts.number?Math.min(+f.max,Math.max(+f.min,Number(f.value))):f.value
-   if(hex)hex.textContent=f.value
+   if(hex){hex.title=f.value;area.style.setProperty('--sample',f.value)}
    if(opts.change)opts.change(f.value)
    update()
    if(opts.refresh)properties()
@@ -267,8 +348,8 @@
   f.onblur=()=>{lastField=null;if(opts.number)f.value=obj[key]??opts.default??''}
   if(opts.swatches){
    const row=el('div',form,'swatches')
-   for(const c of palette){
-    const b=button(row,'','',()=>{f.value=c;change();properties()},f.value.toLowerCase()===c.toLowerCase()?'chosen':'','Aplicar color '+c)
+   for(const [ci,c] of palette.entries()){
+    const b=button(row,'','',()=>{f.value=c;change();properties()},f.value.toLowerCase()===c.toLowerCase()?'chosen':'','Usar '+['violeta','azul','verde','rosa','naranja','azul oscuro'][ci])
     b.style.setProperty('--swatch',c)
    }
   }
@@ -285,7 +366,7 @@
     const file=upload.files?.[0];if(!file)return
     try{
      const photo=await NFPhotos.optimize(file,key==='avatar'?'small':'balanced')
-     if(at!==p||!([item(),p.profile,...p.posts].includes(obj)))return toast('Vuelve a elegir el componente.')
+     if(at!==p||!([item(),p.profile,...p.posts].includes(obj)))return toast('Vuelve a elegir la pieza.')
      if(Object.values(p.assets).reduce((t,v)=>t+v.length,photo.src.length)>28*1024*1024)return toast('Falta espacio. Elimina las fotos que ya no uses.')
      remember();let name=uid();p.assets={...p.assets,[name]:photo.src};obj[key]=name;trimImages();update();properties()
      toast('Foto optimizada · '+NFPhotos.formatBytes(photo.bytes))
@@ -301,12 +382,12 @@
  function properties(){
   if(picked==='profileEditor')return profileEditor()
   let r=$('props'),n=item(),sc=page(),pageEdit=picked==='page';r.replaceChildren()
-  let h=el('div',r,'line heading',art('sliders-horizontal')+'<span class="flex">Propiedades</span>')
-  button(h,'x','',closePanel,'ic onlymobile','Cerrar propiedades')
+  let h=el('div',r,'line heading',art('pencil')+'<span class="flex">'+(n?'Editar pieza':pageEdit?'Editar pantalla':'Tu proyecto')+'</span>')
+  button(h,'check','Listo',closePanel,'primary onlymobile done')
   const section=title=>{let b=el('section',r);if(title)el('h3',b,'',txt(title));return b}
   const [name,i]=n?kinds[n.type]:pageEdit?['Pantalla',glyph[sc.icon]]:['Aplicación','app-window']
   const head=section()
-  el('div',head,'selected','<span class="tile">'+art(i)+'</span><div class="flex"><h2 class="cut">'+txt(name)+'</h2><span class="muted">'+txt(n?sc.name:pageEdit?p.name:'React Native · Expo')+'</span></div>')
+  if(n||pageEdit)el('div',head,'selected','<span class="tile">'+art(i)+'</span><div class="flex"><h2 class="cut">'+txt(name)+'</h2><span class="muted">'+txt(n?sc.name:p.name)+'</span></div>')
   if(pageEdit){
    field(head,'Título de la pantalla',sc,'name',{limit:36})
    field(head,'Icono de navegación',sc,'icon',{values:icons})
@@ -322,24 +403,35 @@
    button(head,'plus','Nueva pantalla',addPage,'border')
   }
   if(!n||n.type==='socialHeader'){
-   if(!pageEdit)field(head,'Nombre de la app',p,'name',{limit:60})
+   if(!pageEdit)field(head,'Nombre del proyecto',p,'name',{limit:60})
    const style=section('Apariencia')
    field(style,'Color principal',p.theme,'accent',{color:true,swatches:true})
-   field(style,'Fondo',p.theme,'background',{color:true})
-   field(style,'Texto',p.theme,'text',{color:true})
+   const more=el('details',style,'tech');el('summary',more,'','Más colores')
+   field(more,'Fondo',p.theme,'background',{color:true})
+   field(more,'Texto',p.theme,'text',{color:true})
    if(!n){
     const pageOps=section()
-    button(pageOps,'pencil','Editar pantalla',()=>select('page',true),'border')
+    button(pageOps,'pencil','Cambiar pantalla',()=>select('page',true),'border')
     button(pageOps,'user-round','Editar perfil',()=>profileEditor(),'border')
-    el('div',r,'tips','<b>'+art('mouse-pointer-click')+'Edición directa</b>Toca un componente para editarlo. Arrastra para moverlo o usa las flechas en Propiedades. Pulsa Probar para interactuar.')
+    const hints=el('div',r,'tips')
+    el('b',hints,'',art('circle-help')+'¿Cómo funciona?')
+    for(const [idx,msg] of ['Añade una pieza o una lista.','Tócala para cambiarla.','Pulsa Probar para usar tu app.'].entries()){
+     el('div',hints,'tipStep','<i>'+(idx+1)+'</i><span>'+msg+'</span>')
+    }
    }
   }
   if(!n)return
-  const b=section('Contenido')
+  if(n.type==='dataList'){
+   const a=section('Mi lista')
+   el('p',a,'muted',n.source.kind==='url'?'Esta lista lee un enlace de Internet.':'Datos en tu proyecto · '+n.source.rows.length+' filas')
+   button(a,'rows-3','Editar datos',()=>connect(n),'primary')
+   button(a,'play','Probar la lista',()=>mode('live'),'border')
+  }
+  const b=section(n.type==='dataList'?'Título de la lista':'Contenido')
   if('text' in n)field(b,n.type==='image'?'Descripción':'Texto',n,'text',{long:n.type==='text'})
   if(n.type==='input')field(b,'Ejemplo',n,'placeholder')
   if(n.type==='image'){
-   photo(b,n,'image','Imagen')
+   photo(b,n,'image','Foto')
    field(b,'Ajuste',n,'fit',{values:{cover:'Rellenar',contain:'Encajar',stretch:'Estirar'}})
   }
   if(n.type==='post'){
@@ -352,18 +444,23 @@
   }
   if(n.type==='profile'||n.type==='composer')profileFields(b)
   if(n.type==='stories'||n.type==='photoGrid'||n.type==='people'){
-   el('p',b,'muted','Este componente usa las fotos y autores de las publicaciones. Selecciona una para editarla.')
+   el('p',b,'muted','Esta pieza usa las fotos y autores de tus publicaciones. Elige una para editarla.')
    for(const post of p.posts){
     const sc=p.screens.find(s=>s.items.some(i=>i.postId===post.id))
     if(sc)button(b,'image',post.name,()=>{sid=sc.id;const id=sc.items.find(i=>i.postId===post.id).id;pages();select(id,true);scrollToItem(id)},'border')
    }
   }
   if(n.type==='button'){
-   let a=section('Al tocar')
-   field(a,'Acción',n,'action',{values:{alert:'Mostrar mensaje',go:'Ir a pantalla',url:'Abrir enlace',record:'Guardar formulario',compose:'Nueva publicación',messages:'Notas locales',activity:'Actividad'},refresh:true,change:v=>n.target=v==='go'?p.screens.find(s=>s.id!==sid)?.id||sid:v==='url'?'https://':'¡Listo!'})
+   let a=section('¿Qué hará este botón?')
+   field(a,'Acción',n,'action',{values:{alert:'Mostrar un mensaje',go:'Ir a otra pantalla',url:'Abrir una página web',record:'Guardar respuestas',compose:'Nueva publicación',messages:'Notas locales',activity:'Actividad'},refresh:true,change:v=>n.target=v==='go'?p.screens.find(s=>s.id!==sid)?.id||sid:v==='url'?'https://':'¡Listo!'})
    if(n.action==='alert'||n.action==='url')field(a,n.action==='url'?'Dirección web':'Mensaje',n,'target')
    if(n.action==='go')field(a,'Destino',n,'target',{values:Object.fromEntries(p.screens.map(s=>[s.id,s.name]))})
-   if(n.action==='record')el('p',a,'muted','Guarda en el dispositivo los campos de esta pantalla. Añade Respuestas para leerlos.')
+   if(n.action==='go')button(a,'plus','Crear y enlazar pantalla',()=>addPage(n),'border')
+   if(n.action==='record'){
+    el('p',a,'muted','Guarda las respuestas de esta pantalla en el dispositivo.')
+    if(!page().items.some(x=>['input','switch'].includes(x.type)))button(a,'plus','Añadir una pregunta',()=>insert('input',n.id),'border')
+    else if(!page().items.some(x=>x.type==='entries'))button(a,'plus','Mostrar respuestas',()=>insert('entries'),'border')
+   }
    field(a,'Color del botón',n,'color',{color:true,default:p.theme.accent})
    field(a,'Color del texto',n,'ink',{color:true,default:'#ffffff'})
   }
@@ -372,13 +469,13 @@
    field(b,'Color',n,'color',{color:true,default:p.theme.text})
    field(b,'Alineación',n,'align',{values:{left:'Izquierda',center:'Centro',right:'Derecha'},default:'left'})
   }
-  if('radius'in n)field(b,'Radio de las esquinas',n,'radius',{number:true,max:150})
+  if('radius'in n)field(b,'Redondear esquinas',n,'radius',{number:true,max:150})
   if('height'in n)field(b,'Altura',n,'height',{number:true,min:1})
   if(b.children.length===1)b.remove()
-  const ops=el('div',head,'line ops'),idx=sc.items.indexOf(n)
-  for(const delta of [-1,1])button(ops,delta<0?'arrow-up':'arrow-down','',()=>move(n.id,idx+delta),'ic',delta<0?'Subir componente':'Bajar componente').disabled=!sc.items[idx+delta]
-  button(ops,'copy','',duplicate,'ic','Duplicar componente');button(ops,'trash-2','',remove,'ic red','Eliminar componente')
-  if(['savedPosts','ownPosts','search','divider'].includes(n.type))el('p',head,'muted','Prueba su funcionamiento en la vista interactiva.')
+  const ops=el('div',r,'ops'),idx=sc.items.indexOf(n)
+  for(const delta of [-1,1])button(ops,delta<0?'arrow-up':'arrow-down',delta<0?'Subir':'Bajar',()=>move(n.id,idx+delta),'border').disabled=!sc.items[idx+delta]
+  button(ops,'copy','Duplicar',duplicate,'border');button(ops,'trash-2','Eliminar',remove,'border red')
+  if(['savedPosts','ownPosts','search','divider'].includes(n.type))el('p',head,'muted','Pulsa Probar para ver cómo funciona.')
  }
  function profileFields(parent){
   field(parent,'Nombre del perfil',p.profile,'name',{limit:80});field(parent,'Biografía',p.profile,'bio',{long:true,limit:500});photo(parent,p.profile,'avatar','Avatar')
@@ -389,8 +486,9 @@
   profileFields(form)
  }
  function dialog(title){
-  dlg.replaceChildren();const h=el('div',dlg,'line');el('h2',h,'',txt(title));button(h,'x','',()=>dlg.close(),'ic','Cerrar')
+  dlg.className='';dlg.replaceChildren();const h=el('div',dlg,'line dialogHead');el('h2',h,'',txt(title)).id='dialogTitle';button(h,'x','',()=>dlg.close(),'ic','Cerrar')
   if(!dlg.open)dlg.showModal()
+  dlg.scrollTop=0
  }
  function option(icon,title,description,fn,trail='chevron-right'){
   const b=button(dlg,icon,'',fn,'option',title)
@@ -399,15 +497,15 @@
  function projectMenu(){
   if(!applyDraft())return
   dialog('Mis proyectos')
-  el('p',dlg,'','Los cambios se guardan en este navegador. Descarga el proyecto para usarlo en otro dispositivo.')
-  for(const entry of projects.values())option('folder-closed',entry.name,entry.screens.length+' pantallas',()=>openProject(entry),entry===p?'check':'chevron-right')
+  el('p',dlg,'','Tus proyectos se guardan en este navegador. Descarga una copia para abrirlos en otro equipo.')
+  for(const entry of projects.values())option('folder-closed',entry.name,entry.screens.length+(entry.screens.length===1?' pantalla':' pantallas'),()=>openProject(entry),entry===p?'check':'chevron-right')
   el('h3',dlg,'','Crear una aplicación')
   option('file-plus-2','Proyecto en blanco','Empieza con una pantalla vacía.',()=>{
    dialog('Nueva aplicación');const row=el('div',dlg,'line'),f=el('input',row);f.placeholder='Nombre de la aplicación';f.maxLength=60;f.setAttribute('aria-label',f.placeholder)
    const make=()=>{if(f.value.trim())openProject(blank(f.value.trim()));else f.focus()}
    button(row,'plus','Crear',make,'primary');f.onkeydown=e=>{if(e.key==='Enter')make()};f.focus()
   })
-  option('upload','Importar proyecto','Abre un archivo de DraftWren en ZIP o JSON.',()=>$('import').click())
+  option('upload','Importar proyecto','Abre una copia actual o anterior en ZIP o JSON.',()=>$('import').click())
   linkHelp()
  }
  function linkHelp(){const row=el('div',dlg,'links');button(row,'circle-help','Cómo empezar',guide,'border')}
@@ -425,29 +523,48 @@
  function compile(){
   if(!applyDraft())return
   try{check(p,false)}catch(err){return toast(err.message)}
-  flush();dialog('Compilar y exportar')
+  flush();dialog('Descargar mi proyecto')
   const name=Compiler.name(p.name)
-  el('p',dlg,'','Elige cómo quieres ejecutar <b>'+txt(p.name)+'</b>. Se incluyen tus pantallas, estilos, acciones e imágenes.')
-  const status=el('div',dlg)
+  el('p',dlg,'','Elige qué quieres hacer con <b>'+txt(p.name)+'</b>.')
+  if(p.screens.some(s=>s.items.some(n=>n.type==='dataList')))el('p',dlg,'privacy','Incluye solo datos públicos. Las tablas locales se copian completas y los enlaces quedan visibles. Las filas añadidas al probar no se comparten.')
+  const status=el('div',dlg);status.setAttribute('role','status')
   function pack(icon,title,desc,kind,fn,after){
    const b=option(icon,title,desc,async()=>{
-    b.disabled=true;status.textContent='Preparando el proyecto…'
-    try{const bytes=await fn();download(name+kind,bytes,kind.endsWith('json')?'application/json':'application/zip');status.innerHTML='<div class="tips">'+after+'</div>'}
-    catch(e){status.textContent=e.message}finally{b.disabled=false}
+    b.disabled=true;status.textContent='Preparando tu archivo…'
+    try{
+     const bytes=await fn()
+     download(name+kind,bytes,kind.endsWith('json')?'application/json':kind.endsWith('html')?'text/html;charset=utf-8':'application/zip')
+     status.innerHTML='<div class="tips">'+after+'</div>'
+    }catch(e){status.textContent='No se pudo descargar. '+e.message}finally{b.disabled=false}
    },'download')
   }
-  pack('smartphone','React Native + Expo','Proyecto completo para Android, iOS y web.','-expo.zip',()=>Compiler.expo(p),'Extrae el ZIP y abre la carpeta en tu IDE. Con Node 24 ejecuta <code>npm ci</code> y <code>npx expo start</code>. Escanea el QR con Expo Go. El README explica cómo crear el APK y firmar para iOS.')
-  pack('globe','Web lista para abrir','HTML, JavaScript e imágenes en un ZIP.','-web.zip',()=>Compiler.web(p),'Descomprime y abre <code>index.html</code>. También puedes alojar estos archivos en un servidor web.')
-  pack('file-json','Diseño editable','Copia de seguridad para importar en DraftWren.','.nexforge.json',()=>JSON.stringify(p),'Abre Mis proyectos → Importar proyecto para recuperar la aplicación.')
-  el('p',dlg,'muted','El ZIP de Expo contiene el código fuente. La instalación independiente requiere una compilación para cada plataforma.')
+  pack('globe','Abrir como página web','Un solo archivo que puedes abrir en el navegador.','.html',()=>Compiler.single(p),'Abre el archivo HTML en tu navegador. Los enlaces a datos necesitan Internet y permiso de la web de origen.')
+  pack('save','Guardar una copia editable','Para seguir creando en visualNext desde otro equipo.','.visualnext.json',()=>JSON.stringify(Compiler.portable(p)),'Ve a Mis proyectos y toca Importar proyecto para abrir la copia.')
+  pack('folder-closed','Web para publicar','Una carpeta comprimida para tu sitio web.','-web.zip',()=>Compiler.web(p),'Descomprime el archivo y abre index.html. Puedes subir el contenido de la carpeta a tu sitio web.')
+  pack('smartphone','Proyecto para Android y iPhone','Archivos para preparar tu app en Expo. Requiere una compilación para instalarla.','-expo.zip',()=>Compiler.expo(p),'Abre el archivo README del proyecto para probarlo con Expo o generar una aplicación instalable.')
  }
  function guide(){
-  dialog('Crea tu primera aplicación')
-  for(const [title,detail] of [['1. Diseña','Abre el nombre de la app para crear un proyecto o cargar un ZIP. Elige una pantalla, pulsa Insertar y añade un componente. En escritorio también puedes arrastrarlo.'],['2. Personaliza','Toca el texto, la foto o el botón en el lienzo. En Propiedades puedes escribir, cambiar los colores y elegir qué hará un botón. Usa Capas para ordenar los elementos.'],['3. Prueba','Pulsa ▶ para interactuar. Pulsa Editar para volver. Las fotos que subes en Diseño forman parte de la aplicación. Los datos de prueba se quedan en este dispositivo.'],['4. Compila','Elige el proyecto Expo o la web descargable. En Código puedes editar project.json y consultar el código de React Native. Para personalizar los archivos JSX, ábrelos en tu IDE.']]){
+  dialog('Crea tu primera app')
+  for(const [title,detail] of [['1. Añade una pieza','Toca Añadir y elige una foto, un texto o un botón. Puedes tocar cada pieza para cambiarla, moverla o quitarla.'],['2. Conecta una lista','Toca Datos o Conectar datos. Escribe los nombres o abre una tabla. Cuando veas el resultado, toca Poner en mi pantalla.'],['3. Prueba tu idea','Toca Probar y usa la app. Para seguir creando, toca Volver a editar. Si te equivocas al diseñar, pulsa Deshacer.'],['4. Llévatela','En Descargar puedes crear una página que se abre en el navegador o guardar una copia para seguir editando.']]){
    el('h3',dlg,'',title);el('p',dlg,'',detail)}
   button(dlg,'check','Entendido',()=>dlg.close(),'primary stretch')
  }
- const files=['project.json','App.js','src/Application.jsx','src/Social.jsx','src/Sheets.jsx','package.json','eas.json']
+ function more(){
+  dialog('Más opciones')
+  option('folder-open','Mis proyectos','Crea otro proyecto o abre una copia.',projectMenu)
+  option('circle-help','Cómo empezar','Aprende en cuatro pasos.',guide)
+  if(small())option('download','Descargar','Abre tu web o guarda una copia.',compile)
+  if(window.NexForgePWA?.canInstall)option('smartphone','Instalar visualNext','Pon el editor en tu pantalla de inicio.',async()=>{dlg.close();await NexForgePWA.install()})
+  if(view==='design'){
+   option('layers','Ordenar piezas','Arrastra una pieza o usa Subir y Bajar.',()=>{dlg.close();tab='layers';library();panel('left','onlylib')})
+   option('code-xml','Vista avanzada','Opciones de código para desarrolladores.',()=>{
+    dialog('Vista avanzada')
+    for(const [key,name,ic,sub] of [['split','Diseño y código','columns-2','Mira los dos a la vez.'],['code','Ver código','code-xml','Archivos del proyecto a pantalla completa.']])option(ic,name,sub,()=>{dlg.close();mode(key)})
+   })
+  }else option('pencil','Volver al diseño','Continúa editando tu proyecto.',()=>{dlg.close();mode('design')})
+  el('p',dlg,'muted','visualNext · Desarrollado por Edgar Morales')
+ }
+ const files=['project.json','App.js','src/Application.jsx','src/DataList.jsx','src/data.js','src/Social.jsx','src/Sheets.jsx','package.json','eas.json']
  const editorFiles=$('file')
  for(const f of files)editorFiles.add(new Option(f,f))
  editorFiles.onchange=()=>{if(!applyDraft()){editorFiles.value=activeFile;return}activeFile=editorFiles.value;code()}
@@ -479,16 +596,21 @@
  for(const [id,name,i] of [['design','Diseño','panels-top-left'],['split','Dividir','columns-2'],['code','Código','code-xml']]){
   button($('modes'),i,name,()=>mode(id)).dataset.id=id
  }
- ic('undo','undo-2','Deshacer',()=>travel(history,future))
- ic('redo','redo-2','Rehacer',()=>travel(future,history))
- bind('compile','rocket','Compilar',compile,'primary')
- ic('newpage','plus','Añadir pantalla',addPage)
- bind('insertTab','layout-grid','Insertar',()=>{tab='insert';library()})
- bind('layerTab','layers','Capas',()=>{tab='layers';library()})
- bind('guide','circle-help','Guía rápida',guide)
- ic('projects','folder-open','Abrir proyectos',projectMenu)
+ for(const prefix of ['','quick']){
+  bind(prefix?'quickUndo':'undo','undo-2','Deshacer',()=>travel(history,future))
+  bind(prefix?'quickRedo':'redo','redo-2','Rehacer',()=>travel(future,history))
+ }
+ bind('compile','download','Descargar',compile,'primary')
+ bind('more','ellipsis','Más',more)
+ bind('newpage','plus','Nueva',()=>addPage(),'','Nueva pantalla')
+ bind('doneLeft','check','Listo',closePanel,'onlymobile')
+ button($('tabs'),'check','Listo',closePanel,'onlymobile endLibrary')
+ bind('insertTab','plus','Añadir',()=>{tab='insert';library()})
+ bind('layerTab','layers','Ordenar',()=>{tab='layers';library()})
+ bind('guide','circle-help','Ayuda',guide)
+ bind('projects','folder-open','Proyectos',projectMenu)
  $('shade').onclick=closePanel
- for(const [id,name,i] of [['phone','Teléfono','smartphone'],['tablet','Tableta','tablet'],['web','Web','monitor']])ic(id,i,name,()=>{device=id;zoom=0;resize()})
+ for(const [id,name,i] of [['phone','Móvil','smartphone'],['tablet','Tableta','tablet'],['web','Web','monitor']])bind(id,i,name,()=>{device=id;zoom=0;resize()})
  const scale=delta=>{zoom=Math.max(.24,Math.min(1.7,(zoom||parseFloat($('scale').textContent)/100)+delta));resize()}
  ic('smaller','minus','Alejar',()=>scale(-.1));ic('bigger','plus','Acercar',()=>scale(.1))
  ic('fit','scan','Ajustar al lienzo',()=>{zoom=0;resize()})
@@ -501,15 +623,11 @@
   if(which){tab=which;library()}
   panel(side,cl)
  }
+ button(mobile,'plus','Añadir',()=>switchPanel('left','onlylib','insert'))
+ button(mobile,'rows-3','Datos',dataMenu)
  button(mobile,'panels-top-left','Pantallas',()=>switchPanel('left','onlypages'))
- button(mobile,'plus','Insertar',()=>switchPanel('left','onlylib','insert'),'on')
- button(mobile,'layers','Capas',()=>{if(site.dataset.panel==='left'&&tab==='insert'){tab='layers';library()}else switchPanel('left','onlylib','layers')})
- button(mobile,'sliders-horizontal','Editar',()=>switchPanel('right'))
- button(mobile,'code-xml','Código',()=>{
-  if(view!=='design')return mode('design')
-  dialog('Vista de trabajo')
-  for(const [key,name,ic,sub] of [['split','Dividir','columns-2','Diseño y código juntos.'],['code','Código','code-xml','Archivos del proyecto a pantalla completa.']])option(ic,name,sub,()=>{dlg.close();mode(key)})
- })
+ button(mobile,'pencil','Editar',()=>switchPanel('right'))
+ button(mobile,'menu','Más',more)
  new ResizeObserver(resize).observe($('stage'))
  document.addEventListener('keydown',e=>{
   if(!p||dlg.open)return

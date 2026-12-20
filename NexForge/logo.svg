@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="DraftWren">
-  <rect width="64" height="64" fill="#17191f"/>
-  <path fill="#65efc1" d="M13 34 30 29 42 18 49 20 51 23 55 25 50 27 48 36 40 43 27 45 16 46 20 40Z"/>
-  <path fill="#23877d" d="M22 37 39 28 43 30 36 38 28 41Z"/>
-  <circle cx="47.85" cy="22.85" r=".85" fill="#17191f"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="visualNext">
+ <rect width="64" height="64" rx="17" fill="#6046df"/>
+ <path d="M12 18h10l10 22 5-11h11L35 51h-8z" fill="#fff"/>
+ <path d="M34 13l20 6-15 14 1-9z" fill="#83f1cc"/>
 </svg>
